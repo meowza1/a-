@@ -2154,7 +2154,7 @@ Library.Window = function(Self, Params)
     local Window = {
         Name = Params.Name or Params.name or "Vergil.lol",
         Rank = Params.Rank or Params.rank,
-        Size = Params.Size or Params.size or UDim2.fromOffset(280, 400),
+        Size = Params.Size or Params.size or UDim2.fromOffset(220, 420),
 
         IsOpen = true,
         Pages = { },
@@ -2385,8 +2385,8 @@ Library.Page = function(Self, Params)
         local Scroll = New("ScrollingFrame", {
             Parent = Holder,
             BackgroundTransparency = 1,
-            Position = Index == 1 and UDim2.new(0, 0, 0, 0) or UDim2.new(0.5, 5, 0, 0),
-            Size = UDim2.new(0.5, -5, 1, 0),
+            Position = UDim2.new(0, 0, Index == 1 and 0 or 0.5, 0),
+            Size = UDim2.new(1, 0, 0.5, 0),
             CanvasSize = UDim2.new(0, 0, 0, 0),
             ScrollingDirection = Enum.ScrollingDirection.Y,
             ScrollBarThickness = 0,
@@ -2405,21 +2405,21 @@ Library.Page = function(Self, Params)
         }
 
         function Data:Layout(Instant, Snap)
-            local Y = 2
+            local Y = 1
 
             for _, Item in Data.Items do
                 Item.Y = Y
 
                 if not Item.Hidden then
                     if Item.State ~= "Landing" then
-                        Glide(Item, "Position", { Position = UDim2.fromOffset(2, Y) }, Instant or Item == Snap)
+                        Glide(Item, "Position", { Position = UDim2.fromOffset(1, Y) }, Instant or Item == Snap)
                     end
 
-                    Y += Item.Height + 8
+                    Y += Item.Height + 4
                 end
             end
 
-            Scroll.CanvasSize = UDim2.fromOffset(0, math.max(Y - 6, 0))
+            Scroll.CanvasSize = UDim2.fromOffset(0, math.max(Y - 4, 0))
         end
 
         return Data
