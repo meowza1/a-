@@ -1,11 +1,12 @@
--- chateau.haxx clone using LinoriaLib
--- dark theme, green accents, PC-focused
+-- chateau.haxx — LinoriaLib API showcase
+-- demonstrates all available UI components
+-- no actual features, just UI elements
 
 local Library = loadstring(game:HttpGet('https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/Library.lua'))()
 local SaveManager = loadstring(game:HttpGet('https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/master/addons/SaveManager.lua'))()
 local ThemeManager = loadstring(game:HttpGet('https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/master/addons/ThemeManager.lua'))()
 
--- Theme: dark with green accents (chateau.haxx style)
+-- Theme: chateau.haxx style (dark with green accents)
 Library.MainColor = Color3.fromRGB(22, 22, 22)
 Library.BackgroundColor = Color3.fromRGB(18, 18, 18)
 Library.AccentColor = Color3.fromRGB(120, 160, 60)
@@ -13,6 +14,9 @@ Library.OutlineColor = Color3.fromRGB(40, 40, 40)
 Library.FontColor = Color3.fromRGB(200, 200, 200)
 Library.Font = Enum.Font.Code
 
+-- ═══════════════════════════════════════════════════════════
+-- WINDOW
+-- ═══════════════════════════════════════════════════════════
 local Window = Library:CreateWindow({
     Title = 'chateau.haxx',
     Center = true,
@@ -21,181 +25,296 @@ local Window = Library:CreateWindow({
     MenuFadeTime = 0.2
 })
 
--- Tabs
-local Visuals = Window:AddTab('visuals')
-local Misc = Window:AddTab('misc')
-local Settings = Window:AddTab('settings')
+-- ═══════════════════════════════════════════════════════════
+-- TABS
+-- ═══════════════════════════════════════════════════════════
+local Tab1 = Window:AddTab('visuals')
+local Tab2 = Window:AddTab('misc')
+local Tab3 = Window:AddTab('settings')
 
 -- ═══════════════════════════════════════════════════════════
--- VISUALS TAB
+-- TOGGLES
 -- ═══════════════════════════════════════════════════════════
+local ToggleGroup = Tab1:AddLeftGroupbox('toggles')
 
--- ESP Groupbox
-local ESPBox = Visuals:AddLeftGroupbox('esp')
-ESPBox:AddToggle('esp_enabled', { Text = 'enabled', Default = false })
-ESPBox:AddToggle('esp_teamcheck', { Text = 'team check', Default = true })
-ESPBox:AddSlider('esp_maxdist', { Text = 'max distance', Default = 1000, Min = 100, Max = 5000, Rounding = 0, Suffix = ' studs' })
-ESPBox:AddSlider('esp_mindist', { Text = 'min distance', Default = 0, Min = 0, Max = 100, Rounding = 0, Suffix = ' studs' })
-ESPBox:AddToggle('esp_hidedead', { Text = 'hide dead players', Default = false })
-ESPBox:AddToggle('esp_hidewhiledead', { Text = 'hide while dead', Default = false })
+ToggleGroup:AddToggle('toggle1', {
+    Text = 'enabled',
+    Default = true,
+    Callback = function(Value)
+        print('toggle1:', Value)
+    end
+})
 
-ESPBox:AddDivider()
+ToggleGroup:AddToggle('toggle2', {
+    Text = 'team check',
+    Default = false
+})
 
--- Boxes
-ESPBox:AddLabel('boxes')
-ESPBox:AddToggle('esp_box', { Text = 'box', Default = true })
+ToggleGroup:AddToggle('toggle3', {
+    Text = 'hide dead players',
+    Default = false
+})
 
-ESPBox:AddDivider()
+-- ═══════════════════════════════════════════════════════════
+-- SLIDERS
+-- ═══════════════════════════════════════════════════════════
+local SliderGroup = Tab1:AddLeftGroupbox('sliders')
 
--- Skeleton Tracers
-ESPBox:AddLabel('skeleton  tracers')
-ESPBox:AddToggle('esp_skeleton', { Text = 'skeleton', Default = false })
+SliderGroup:AddSlider('slider1', {
+    Text = 'max distance',
+    Default = 1000,
+    Min = 100,
+    Max = 5000,
+    Rounding = 0,
+    Suffix = ' studs',
+    Callback = function(Value)
+        print('slider1:', Value)
+    end
+})
 
-ESPBox:AddDivider()
+SliderGroup:AddSlider('slider2', {
+    Text = 'opacity',
+    Default = 100,
+    Min = 0,
+    Max = 100,
+    Rounding = 0,
+    Suffix = '%'
+})
 
--- Chams Highlight
-ESPBox:AddLabel('chams  highlight  ptsmchams')
-ESPBox:AddToggle('esp_ptsmchams', { Text = 'ptsmchams', Default = false })
-    :AddColorPicker('esp_ptsmchams_color', { Default = Color3.fromRGB(100, 140, 200) })
+SliderGroup:AddSlider('slider3', {
+    Text = 'speed',
+    Default = 1.5,
+    Min = 0.1,
+    Max = 5.0,
+    Rounding = 2,
+    Suffix = 'x'
+})
 
-ESPBox:AddDropdown('esp_effect', {
-    Text = 'effect',
-    Values = { 'warp', 'glow', 'none' },
+-- ═══════════════════════════════════════════════════════════
+-- DROPDOWNS
+-- ═══════════════════════════════════════════════════════════
+local DropdownGroup = Tab1:AddRightGroupbox('dropdowns')
+
+DropdownGroup:AddDropdown('dropdown1', {
+    Text = 'box style',
+    Values = { '2D Flat', '2D Corner', '3D', 'Skeleton' },
     Default = 1,
-    Multi = false
+    Multi = false,
+    Callback = function(Value)
+        print('dropdown1:', Value)
+    end
 })
 
-ESPBox:AddColorPicker('esp_effect_colors', {
-    Title = 'effect colours',
-    Default = Color3.fromRGB(80, 120, 60),
-    Transparency = 0
+DropdownGroup:AddDropdown('dropdown2', {
+    Text = 'hitboxes',
+    Values = { 'Head', 'Torso', 'Arms', 'Legs' },
+    Default = { 'Head', 'Torso' },
+    Multi = true
 })
 
-ESPBox:AddSlider('esp_glow', { Text = 'glow', Default = 6, Min = 0, Max = 20, Rounding = 0, Suffix = 'px' })
-ESPBox:AddSlider('esp_speed', { Text = 'speed', Default = 1.0, Min = 0.1, Max = 3.0, Rounding = 2, Suffix = 'x' })
-ESPBox:AddSlider('esp_transparency', { Text = 'transparency', Default = 0, Min = 0, Max = 100, Rounding = 0, Suffix = '%' })
-ESPBox:AddToggle('esp_throughwalls', { Text = 'through walls', Default = false })
-
-ESPBox:AddDivider()
-
--- Performance
-ESPBox:AddLabel('performance')
-ESPBox:AddToggle('esp_optimized', { Text = 'optimized', Default = true })
-
--- Info Groupbox (right side)
-local InfoBox = Visuals:AddRightGroupbox('info')
-InfoBox:AddToggle('info_name', { Text = 'name', Default = true })
-    :AddColorPicker('info_name_color', { Default = Color3.fromRGB(255, 255, 255) })
-InfoBox:AddToggle('info_distance', { Text = 'distance', Default = true })
-    :AddColorPicker('info_distance_color', { Default = Color3.fromRGB(255, 255, 255) })
-
-InfoBox:AddDropdown('info_font', {
+DropdownGroup:AddDropdown('dropdown3', {
     Text = 'font',
     Values = { 'proggyclean', 'code', 'ui', 'system' },
     Default = 1,
     Multi = false
 })
 
-InfoBox:AddSlider('info_textsize', { Text = 'text size', Default = 12, Min = 8, Max = 24, Rounding = 0, Suffix = 'px' })
+-- ═══════════════════════════════════════════════════════════
+-- COLOR PICKERS
+-- ═══════════════════════════════════════════════════════════
+local ColorGroup = Tab1:AddRightGroupbox('color pickers')
 
-InfoBox:AddDivider()
+ColorGroup:AddToggle('color_toggle1', { Text = 'box color' })
+    :AddColorPicker('color1', {
+        Default = Color3.fromRGB(255, 255, 255),
+        Transparency = 0,
+        Callback = function(Value)
+            print('color1:', Value)
+        end
+    })
 
-InfoBox:AddToggle('info_healthbar', { Text = 'health bar', Default = true })
-    :AddColorPicker('info_healthbar_color', { Default = Color3.fromRGB(100, 140, 60) })
-InfoBox:AddToggle('info_healthnumber', { Text = 'health number', Default = true })
+ColorGroup:AddToggle('color_toggle2', { Text = 'glow color' })
+    :AddColorPicker('color2', {
+        Default = Color3.fromRGB(120, 160, 60),
+        Transparency = 0.5
+    })
 
-InfoBox:AddDropdown('info_healthside', {
-    Text = 'health side',
-    Values = { 'left', 'right', 'top', 'bottom' },
-    Default = 1,
-    Multi = false
+ColorGroup:AddToggle('color_toggle3', { Text = 'tracer color' })
+    :AddColorPicker('color3', {
+        Default = Color3.fromRGB(255, 80, 80),
+        Transparency = 0
+    })
+
+-- ═══════════════════════════════════════════════════════════
+-- KEYBINDS
+-- ═══════════════════════════════════════════════════════════
+local KeybindGroup = Tab2:AddLeftGroupbox('keybinds')
+
+KeybindGroup:AddToggle('keybind_toggle1', { Text = 'esp toggle' })
+    :AddKeyPicker('keybind1', {
+        Default = 'RightAlt',
+        Text = 'esp',
+        Mode = 'Toggle',
+        Callback = function(Value)
+            print('keybind1:', Value)
+        end
+    })
+
+KeybindGroup:AddToggle('keybind_toggle2', { Text = 'fly' })
+    :AddKeyPicker('keybind2', {
+        Default = 'G',
+        Text = 'fly',
+        Mode = 'Hold'
+    })
+
+KeybindGroup:AddToggle('keybind_toggle3', { Text = 'menu' })
+    :AddKeyPicker('keybind3', {
+        Default = 'RightShift',
+        Text = 'menu',
+        Mode = 'Toggle'
+    })
+
+-- ═══════════════════════════════════════════════════════════
+-- BUTTONS
+-- ═══════════════════════════════════════════════════════════
+local ButtonGroup = Tab2:AddLeftGroupbox('buttons')
+
+ButtonGroup:AddButton('button 1', function()
+    Library:Notify('button 1 clicked', 2)
+end)
+
+ButtonGroup:AddButton('button 2', function()
+    Library:Notify('button 2 clicked', 2)
+end)
+
+ButtonGroup:AddButton('button 3', function()
+    Library:Notify('button 3 clicked', 2)
+end)
+
+-- ═══════════════════════════════════════════════════════════
+-- TEXTBOXES
+-- ═══════════════════════════════════════════════════════════
+local TextboxGroup = Tab2:AddRightGroupbox('textboxes')
+
+TextboxGroup:AddTextbox('textbox1', {
+    Text = 'script url',
+    Default = '',
+    Placeholder = 'https://...',
+    Numeric = false,
+    Finished = true,
+    Callback = function(Value)
+        print('textbox1:', Value)
+    end
 })
 
-InfoBox:AddSlider('info_healthwidth', { Text = 'health width', Default = 2, Min = 1, Max = 10, Rounding = 0, Suffix = 'px' })
-InfoBox:AddSlider('info_healthroundness', { Text = 'health roundness', Default = 0, Min = 0, Max = 10, Rounding = 0, Suffix = 'px' })
-InfoBox:AddSlider('info_healthspeed', { Text = 'health speed', Default = 1.5, Min = 0.1, Max = 5.0, Rounding = 1, Suffix = 'x' })
+TextboxGroup:AddTextbox('textbox2', {
+    Text = 'custom id',
+    Default = '123456789',
+    Placeholder = 'enter id',
+    Numeric = true,
+    Finished = true
+})
 
-InfoBox:AddDivider()
+TextboxGroup:AddTextbox('textbox3', {
+    Text = 'username',
+    Default = '',
+    Placeholder = 'enter username',
+    Numeric = false,
+    Finished = false
+})
 
-InfoBox:AddToggle('info_healthglow', { Text = 'health glow', Default = false })
-InfoBox:AddToggle('info_glowfollowsbar', { Text = 'glow follows bar', Default = false })
-InfoBox:AddToggle('info_glowonfillonly', { Text = 'glow on fill only', Default = false })
+-- ═══════════════════════════════════════════════════════════
+-- LABELS & DIVIDERS
+-- ═══════════════════════════════════════════════════════════
+local LabelGroup = Tab2:AddRightGroupbox('labels & dividers')
 
--- Preview Groupbox
-local PreviewBox = Visuals:AddRightGroupbox('preview')
-PreviewBox:AddLabel('preview')
+LabelGroup:AddLabel('this is a label')
+LabelGroup:AddDivider()
+LabelGroup:AddLabel('section header')
+LabelGroup:AddDivider()
+LabelGroup:AddLabel('another label')
 
--- Model preview placeholder (would need actual 3D rendering)
-PreviewBox:AddDropdown('preview_model', {
+-- ═══════════════════════════════════════════════════════════
+-- ESP PREVIEW (placeholder for 3D model preview)
+-- ═══════════════════════════════════════════════════════════
+local PreviewGroup = Tab1:AddRightGroupbox('esp preview')
+
+PreviewGroup:AddLabel('preview')
+PreviewGroup:AddBlank(50) -- space for preview render
+
+PreviewGroup:AddDropdown('preview_model', {
     Text = 'model',
     Values = { 'player', 'npc', 'custom' },
     Default = 1,
     Multi = false
 })
 
-PreviewBox:AddDropdown('preview_modelid', {
-    Text = 'model id',
-    Values = { 'radiuspsychosoul', 'default', 'custom' },
-    Default = 1,
-    Multi = false
+PreviewGroup:AddSlider('preview_emotespeed', {
+    Text = 'emote speed',
+    Default = 1.0,
+    Min = 0.1,
+    Max = 3.0,
+    Rounding = 2,
+    Suffix = 'x'
 })
 
-PreviewBox:AddTextbox('preview_customid', {
-    Text = 'custom model id',
-    Default = '125076102618118',
-    Placeholder = 'enter model id',
-    Numeric = true,
-    Finished = true
-})
-
-PreviewBox:AddSlider('preview_emotespeed', { Text = 'emote speed', Default = 1.05, Min = 0.1, Max = 3.0, Rounding = 2, Suffix = 'x' })
-PreviewBox:AddToggle('preview_loopemote', { Text = 'loop emote', Default = false })
+PreviewGroup:AddToggle('preview_loop', { Text = 'loop emote' })
 
 -- ═══════════════════════════════════════════════════════════
--- MISC TAB
+-- CURVE GRAPH (placeholder - linoria doesn't have built-in)
 -- ═══════════════════════════════════════════════════════════
+local CurveGroup = Tab1:AddLeftGroupbox('curve graph')
 
-local MiscBox = Misc:AddLeftGroupbox('misc')
-MiscBox:AddButton('rejoin server', function()
-    game:GetService('TeleportService'):Teleport(game.PlaceId, game.Players.LocalPlayer)
-end)
-MiscBox:AddButton('copy job id', function()
-    if setclipboard then
-        setclipboard(tostring(game.JobId))
-        Library:Notify('job id copied', 2)
-    end
-end)
+CurveGroup:AddLabel('curve editor')
+CurveGroup:AddBlank(80) -- space for graph render
 
-MiscBox:AddTextbox('script_url', {
-    Text = 'script url',
+CurveGroup:AddTextbox('curve_point', {
+    Text = 'add point',
     Default = '',
-    Placeholder = 'https://...',
+    Placeholder = 'x, y',
     Numeric = false,
     Finished = true
 })
 
-MiscBox:AddButton('execute script', function()
-    local url = Options.script_url.Value
-    if url and url ~= '' then
-        pcall(function() loadstring(game:HttpGet(url))() end)
-        Library:Notify('script executed', 2)
-    end
+CurveGroup:AddButton('add point', function()
+    Library:Notify('add point (placeholder)', 2)
 end)
 
-MiscBox:AddToggle('antiafk', { Text = 'anti afk', Default = true })
+CurveGroup:AddButton('remove point', function()
+    Library:Notify('remove point (placeholder)', 2)
+end)
+
+CurveGroup:AddDropdown('curve_smooth', {
+    Text = 'smooth',
+    Values = { 'linear', 'bezier', 'catmull-rom' },
+    Default = 1,
+    Multi = false
+})
 
 -- ═══════════════════════════════════════════════════════════
--- SETTINGS TAB
+-- SETTINGS TAB (Theme + SaveManager)
 -- ═══════════════════════════════════════════════════════════
-
 ThemeManager:SetLibrary(Library)
 SaveManager:SetLibrary(Library)
 
-ThemeManager:BuildSettingsTab(Settings)
-SaveManager:BuildConfigSection(Settings)
+ThemeManager:BuildSettingsTab(Tab3)
+SaveManager:BuildConfigSection(Tab3)
 
-Window:AddKeyPicker('MenuKeybind', { Default = 'RightShift', Text = 'menu keybind', Mode = 'Toggle' })
+-- ═══════════════════════════════════════════════════════════
+-- MENU KEYBIND
+-- ═══════════════════════════════════════════════════════════
+Window:AddKeyPicker('MenuKeybind', {
+    Default = 'RightShift',
+    Text = 'menu keybind',
+    Mode = 'Toggle'
+})
 
--- Load configs
+-- ═══════════════════════════════════════════════════════════
+-- NOTIFICATIONS DEMO
+-- ═══════════════════════════════════════════════════════════
+Library:Notify('chateau.haxx loaded', 3)
+
+-- ═══════════════════════════════════════════════════════════
+-- LOAD CONFIGS
+-- ═══════════════════════════════════════════════════════════
 SaveManager:LoadAutoloadConfig()
-SaveManager:BuildConfigSection(Settings)
