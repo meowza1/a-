@@ -3632,5 +3632,393 @@ end;
 Players.PlayerAdded:Connect(OnPlayerChange);
 Players.PlayerRemoving:Connect(OnPlayerChange);
 
+-- ═══════════════════════════════════════════════════════════
+-- CURVE GRAPH COMPONENT
+-- ═══════════════════════════════════════════════════════════
+do
+    local Funcs = {};
+
+    function Funcs:AddCurveGraph(Idx, Info)
+        local Groupbox = self;
+        local Container = Groupbox.Container;
+
+        Info = Info or {};
+        local Width = Info.Width or 200;
+        local Height = Info.Height or 120;
+        local Smoothing = Info.Smoothing or 'linear'; -- linear, bezier, catmull-rom
+        local Points = Info.Points or {};
+
+        local CurveGraph = {
+            Type = 'CurveGraph';
+            Points = Points;
+            Smoothing = Smoothing;
+            Width = Width;
+            Height = Height;
+            Callback = Info.Callback or function() end;
+        };
+
+        -- Main container
+        local Outer = Library:Create('Frame', {
+            BackgroundColor3 = Color3.new(0, 0, 0);
+            BorderColor3 = Color3.new(0, 0, 0);
+            Size = UDim2.new(1, -4, 0, Height + 40);
+            ZIndex = 5;
+            Parent = Container;
+        });
+
+        local Inner = Library:Create('Frame', {
+            BackgroundColor3 = Library.BackgroundColor;
+            BorderColor3 = Library.OutlineColor;
+            BorderMode = Enum.BorderMode.Inset;
+            Size = UDim2.new(1, 0, 1, -20);
+            Position = UDim2.fromOffset(0, 20);
+            ZIndex = 6;
+            Parent = Outer;
+        });
+
+        Library:AddToRegistry(Inner, {
+            BackgroundColor3 = 'BackgroundColor';
+            BorderColor3 = 'OutlineColor';
+        });
+
+        -- Title
+        local Title = Library:CreateLabel({
+            Size = UDim2.new(1, 0, 0, 20);
+            TextSize = 14;
+            Text = Info.Text or 'Curve Graph';
+            TextXAlignment = Enum.TextXAlignment.Left;
+            ZIndex = 7;
+            Parent = Outer;
+        });
+
+        -- Graph canvas
+        local GraphCanvas = Library:Create('Frame', {
+            BackgroundColor3 = Color3.fromRGB(15, 15, 15);
+            BorderColor3 = Library.OutlineColor;
+            BorderMode = Enum.BorderMode.Inset;
+            Size = UDim2.new(1, -10, 1, -10);
+            Position = UDim2.fromOffset(5, 5);
+            ZIndex = 7;
+            Parent = Inner;
+            ClipsDescendants = true;
+        });
+
+        Library:AddToRegistry(GraphCanvas, {
+            BorderColor3 = 'OutlineColor';
+        });
+
+        -- Grid lines
+        for i = 1, 4 do
+            Library:Create('Frame', {
+                BackgroundColor3 = Color3.fromRGB(30, 30, 30);
+                Size = UDim2.new(1, 0, 0, 1);
+                Position = UDim2.fromScale(0, i / 5);
+                ZIndex = 8;
+                Parent = GraphCanvas;
+            });
+            Library:Create('Frame', {
+                BackgroundColor3 = Color3.fromRGB(30, 30, 30);
+                Size = UDim2.new(0, 1, 1, 0);
+                Position = UDim2.fromScale(i / 5, 0);
+                ZIndex = 8;
+                Parent = GraphCanvas;
+            });
+        end
+
+        -- Curve line (will be updated)
+        local CurveLine = Library:Create('Frame', {
+            BackgroundColor3 = Library.AccentColor;
+            Size = UDim2.new(0, 2, 0, 2);
+            ZIndex = 9;
+            Visible = false;
+            Parent = GraphCanvas;
+        });
+
+        Library:AddToRegistry(CurveLine, {
+            BackgroundColor3 = 'AccentColor';
+        });
+
+        -- Point markers container
+        local PointsContainer = Library:Create('Frame', {
+            BackgroundTransparency = 1;
+            Size = UDim2.fromScale(1, 1);
+            ZIndex = 10;
+            Parent = GraphCanvas;
+        });
+
+        -- Controls
+        local ControlsFrame = Library:Create('Frame', {
+            BackgroundTransparency = 1;
+            Size = UDim2.new(1, 0, 0, 20);
+            Position = UDim2.fromOffset(0, 1, -20);
+            ZIndex = 7;
+            Parent = Inner;
+        });
+
+        local AddButton = Library:Create('TextButton', {
+            BackgroundColor3 = Library.MainColor;
+            BorderColor3 = Library.OutlineColor;
+            Size = UDim2.new(0, 50, 1, 0);
+            Text = 'add';
+            TextColor3 = Library.FontColor;
+            TextSize = 12;
+            Font = Library.Font;
+            ZIndex = 8;
+            Parent = ControlsFrame;
+        });
+
+        Library:AddToRegistry(AddButton, {
+            BackgroundColor3 = 'MainColor';
+            BorderColor3 = 'OutlineColor';
+            TextColor3 = 'FontColor';
+        });
+
+        local RemoveButton = Library:Create('TextButton', {
+            BackgroundColor3 = Library.MainColor;
+            BorderColor3 = Library.OutlineColor;
+            Size = UDim2.new(0, 60, 1, 0);
+            Position = UDim2.fromOffset(55, 0);
+            Text = 'remove';
+            TextColor3 = Library.FontColor;
+            TextSize = 12;
+            Font = Library.Font;
+            ZIndex = 8;
+            Parent = ControlsFrame;
+        });
+
+        Library:AddToRegistry(RemoveButton, {
+            BackgroundColor3 = 'MainColor';
+            BorderColor3 = 'OutlineColor';
+            TextColor3 = 'FontColor';
+        });
+
+        local SmoothDropdown = Library:Create('TextButton', {
+            BackgroundColor3 = Library.MainColor;
+            BorderColor3 = Library.OutlineColor;
+            Size = UDim2.new(0, 80, 1, 0);
+            Position = UDim2.fromOffset(120, 0);
+            Text = Smoothing;
+            TextColor3 = Library.FontColor;
+            TextSize = 12;
+            Font = Library.Font;
+            ZIndex = 8;
+            Parent = ControlsFrame;
+        });
+
+        Library:AddToRegistry(SmoothDropdown, {
+            BackgroundColor3 = 'MainColor';
+            BorderColor3 = 'OutlineColor';
+            TextColor3 = 'FontColor';
+        });
+
+        -- Point management
+        local PointMarkers = {};
+        local SelectedPoint = nil;
+        local Dragging = false;
+
+        local function UpdateCurve()
+            -- Clear existing curve segments
+            for _, Child in ipairs(GraphCanvas:GetChildren()) do
+                if Child.Name == 'CurveSegment' then
+                    Child:Destroy();
+                end
+            end
+
+            if #CurveGraph.Points < 2 then
+                return;
+            end
+
+            -- Sort points by X
+            table.sort(CurveGraph.Points, function(a, b)
+                return a.X < b.X;
+            end);
+
+            -- Draw curve segments
+            for i = 1, #CurveGraph.Points - 1 do
+                local P1 = CurveGraph.Points[i];
+                local P2 = CurveGraph.Points[i + 1];
+
+                local X1 = P1.X * (GraphCanvas.AbsoluteSize.X - 10) + 5;
+                local Y1 = (1 - P1.Y) * (GraphCanvas.AbsoluteSize.Y - 10) + 5;
+                local X2 = P2.X * (GraphCanvas.AbsoluteSize.X - 10) + 5;
+                local Y2 = (1 - P2.Y) * (GraphCanvas.AbsoluteSize.Y - 10) + 5;
+
+                local Distance = math.sqrt((X2 - X1)^2 + (Y2 - Y1)^2);
+                local Angle = math.atan2(Y2 - Y1, X2 - X1) * 180 / math.pi;
+
+                local Segment = Library:Create('Frame', {
+                    Name = 'CurveSegment';
+                    BackgroundColor3 = Library.AccentColor;
+                    Size = UDim2.fromOffset(Distance, 2);
+                    Position = UDim2.fromOffset(X1, Y1);
+                    Rotation = Angle;
+                    ZIndex = 9;
+                    Parent = GraphCanvas;
+                });
+
+                Library:AddToRegistry(Segment, {
+                    BackgroundColor3 = 'AccentColor';
+                });
+            end
+        end
+
+        local function UpdatePointMarkers()
+            -- Clear existing markers
+            for _, Child in ipairs(PointsContainer:GetChildren()) do
+                Child:Destroy();
+            end
+            PointMarkers = {};
+
+            -- Create markers for each point
+            for i, Point in ipairs(CurveGraph.Points) do
+                local X = Point.X * (GraphCanvas.AbsoluteSize.X - 10) + 5;
+                local Y = (1 - Point.Y) * (GraphCanvas.AbsoluteSize.Y - 10) + 5;
+
+                local Marker = Library:Create('Frame', {
+                    BackgroundColor3 = Color3.fromRGB(255, 255, 255);
+                    BorderColor3 = Color3.new(0, 0, 0);
+                    Size = UDim2.fromOffset(8, 8);
+                    Position = UDim2.fromOffset(X - 4, Y - 4);
+                    ZIndex = 11;
+                    Parent = PointsContainer;
+                });
+
+                PointMarkers[i] = Marker;
+
+                -- Dragging
+                Marker.InputBegan:Connect(function(Input)
+                    if Input.UserInputType == Enum.UserInputType.MouseButton1 then
+                        SelectedPoint = i;
+                        Dragging = true;
+                    end
+                end);
+            end
+        end
+
+        local function Refresh()
+            UpdateCurve();
+            UpdatePointMarkers();
+            Library:SafeCallback(CurveGraph.Callback, CurveGraph.Points);
+        end
+
+        -- Add point on canvas click
+        GraphCanvas.InputBegan:Connect(function(Input)
+            if Input.UserInputType == Enum.UserInputType.MouseButton1 and not Dragging then
+                local X = (Input.Position.X - GraphCanvas.AbsolutePosition.X - 5) / (GraphCanvas.AbsoluteSize.X - 10);
+                local Y = 1 - (Input.Position.Y - GraphCanvas.AbsolutePosition.Y - 5) / (GraphCanvas.AbsoluteSize.Y - 10);
+
+                X = math.clamp(X, 0, 1);
+                Y = math.clamp(Y, 0, 1);
+
+                table.insert(CurveGraph.Points, { X = X, Y = Y });
+                Refresh();
+                Library:AttemptSave();
+            end
+        end);
+
+        -- Drag points
+        Library:GiveSignal(InputService.InputChanged:Connect(function(Input)
+            if Dragging and SelectedPoint and Input.UserInputType == Enum.UserInputType.MouseMovement then
+                local X = (Input.Position.X - GraphCanvas.AbsolutePosition.X - 5) / (GraphCanvas.AbsoluteSize.X - 10);
+                local Y = 1 - (Input.Position.Y - GraphCanvas.AbsolutePosition.Y - 5) / (GraphCanvas.AbsoluteSize.Y - 10);
+
+                X = math.clamp(X, 0, 1);
+                Y = math.clamp(Y, 0, 1);
+
+                CurveGraph.Points[SelectedPoint].X = X;
+                CurveGraph.Points[SelectedPoint].Y = Y;
+                Refresh();
+            end
+        end));
+
+        Library:GiveSignal(InputService.InputEnded:Connect(function(Input)
+            if Input.UserInputType == Enum.UserInputType.MouseButton1 then
+                Dragging = false;
+                SelectedPoint = nil;
+            end
+        end));
+
+        -- Add button
+        AddButton.MouseButton1Click:Connect(function()
+            table.insert(CurveGraph.Points, { X = 0.5, Y = 0.5 });
+            Refresh();
+            Library:AttemptSave();
+        end);
+
+        -- Remove button (remove last point)
+        RemoveButton.MouseButton1Click:Connect(function()
+            if #CurveGraph.Points > 0 then
+                table.remove(CurveGraph.Points);
+                Refresh();
+                Library:AttemptSave();
+            end
+        end);
+
+        -- Smooth dropdown (cycle through modes)
+        local SmoothModes = { 'linear', 'bezier', 'catmull-rom' };
+        local CurrentSmooth = 1;
+        SmoothDropdown.MouseButton1Click:Connect(function()
+            CurrentSmooth = (CurrentSmooth % #SmoothModes) + 1;
+            CurveGraph.Smoothing = SmoothModes[CurrentSmooth];
+            SmoothDropdown.Text = CurveGraph.Smoothing;
+            Refresh();
+            Library:AttemptSave();
+        end);
+
+        -- Public API
+        function CurveGraph:AddPoint(X, Y)
+            table.insert(CurveGraph.Points, { X = X or 0.5, Y = Y or 0.5 });
+            Refresh();
+        end
+
+        function CurveGraph:RemovePoint(Index)
+            if Index and CurveGraph.Points[Index] then
+                table.remove(CurveGraph.Points, Index);
+            else
+                table.remove(CurveGraph.Points);
+            end
+            Refresh();
+        end
+
+        function CurveGraph:SetPoints(Points)
+            CurveGraph.Points = Points;
+            Refresh();
+        end
+
+        function CurveGraph:GetPoints()
+            return CurveGraph.Points;
+        end
+
+        function CurveGraph:SetSmoothing(Mode)
+            CurveGraph.Smoothing = Mode;
+            SmoothDropdown.Text = Mode;
+            Refresh();
+        end
+
+        function CurveGraph:Clear()
+            CurveGraph.Points = {};
+            Refresh();
+        end
+
+        -- Initial render
+        task.spawn(function()
+            task.wait(0.1);
+            Refresh();
+        end);
+
+        Groupbox:AddBlank(5);
+        Groupbox:Resize();
+
+        Options[Idx] = CurveGraph;
+
+        return CurveGraph;
+    end;
+
+    -- Add to BaseGroupbox
+    for Name, Func in next, Funcs do
+        BaseGroupbox[Name] = Func;
+    end;
+end;
+
 getgenv().Library = Library
 return Library

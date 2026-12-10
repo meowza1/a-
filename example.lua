@@ -261,35 +261,49 @@ PreviewGroup:AddSlider('preview_emotespeed', {
 PreviewGroup:AddToggle('preview_loop', { Text = 'loop emote' })
 
 -- ═══════════════════════════════════════════════════════════
--- CURVE GRAPH (placeholder - linoria doesn't have built-in)
+-- CURVE GRAPH (custom component)
 -- ═══════════════════════════════════════════════════════════
 local CurveGroup = Tab1:AddLeftGroupbox('curve graph')
 
-CurveGroup:AddLabel('curve editor')
-CurveGroup:AddBlank(80) -- space for graph render
-
-CurveGroup:AddTextbox('curve_point', {
-    Text = 'add point',
-    Default = '',
-    Placeholder = 'x, y',
-    Numeric = false,
-    Finished = true
+local CurveGraph = CurveGroup:AddCurveGraph('curve1', {
+    Text = 'damage falloff',
+    Width = 200,
+    Height = 120,
+    Smoothing = 'linear',
+    Points = {
+        { X = 0, Y = 1 },
+        { X = 0.2, Y = 0.9 },
+        { X = 0.5, Y = 0.6 },
+        { X = 0.8, Y = 0.3 },
+        { X = 1, Y = 0.1 }
+    },
+    Callback = function(Points)
+        print('curve updated:', #Points, 'points')
+    end
 })
 
-CurveGroup:AddButton('add point', function()
-    Library:Notify('add point (placeholder)', 2)
+CurveGroup:AddLabel('click canvas to add points')
+CurveGroup:AddLabel('drag points to move')
+CurveGroup:AddLabel('use buttons to add/remove')
+
+CurveGroup:AddButton('reset curve', function()
+    CurveGraph:SetPoints({
+        { X = 0, Y = 1 },
+        { X = 1, Y = 0 }
+    })
+    Library:Notify('curve reset', 2)
 end)
 
-CurveGroup:AddButton('remove point', function()
-    Library:Notify('remove point (placeholder)', 2)
+CurveGroup:AddButton('add preset', function()
+    CurveGraph:SetPoints({
+        { X = 0, Y = 0.2 },
+        { X = 0.25, Y = 0.8 },
+        { X = 0.5, Y = 0.6 },
+        { X = 0.75, Y = 0.9 },
+        { X = 1, Y = 0.4 }
+    })
+    Library:Notify('preset loaded', 2)
 end)
-
-CurveGroup:AddDropdown('curve_smooth', {
-    Text = 'smooth',
-    Values = { 'linear', 'bezier', 'catmull-rom' },
-    Default = 1,
-    Multi = false
-})
 
 -- ═══════════════════════════════════════════════════════════
 -- SETTINGS TAB (Theme + SaveManager)
