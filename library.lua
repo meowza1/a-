@@ -30,7 +30,7 @@ Library = {
     },
 
     Name = "Vergil",
-    FontSize = 12,
+    FontSize = 9,
     FontUrl = "https://github.com/bluescan/proggyfonts/raw/master/ProggyOriginal/ProggyClean.ttf",
 
     Animation = {
@@ -2154,7 +2154,7 @@ Library.Window = function(Self, Params)
     local Window = {
         Name = Params.Name or Params.name or "Vergil.lol",
         Rank = Params.Rank or Params.rank,
-        Size = Params.Size or Params.size or UDim2.fromOffset(498, 598),
+        Size = Params.Size or Params.size or UDim2.fromOffset(280, 400),
 
         IsOpen = true,
         Pages = { },
@@ -2176,9 +2176,9 @@ Library.Window = function(Self, Params)
     Themed(function() Main.BackgroundColor3 = Theme.Background end)
     New("UIPadding", {
         Parent = Main,
-        PaddingLeft = UDim.new(0, 10),
-        PaddingRight = UDim.new(0, 10),
-        PaddingBottom = UDim.new(0, 10),
+        PaddingLeft = UDim.new(0, 6),
+        PaddingRight = UDim.new(0, 6),
+        PaddingBottom = UDim.new(0, 6),
     })
     New("UIShadow", { Parent = Main })
     Outline(Main, "Border")
@@ -2187,7 +2187,7 @@ Library.Window = function(Self, Params)
 
     local Title = New("TextLabel", {
         Parent = Main,
-        Size = UDim2.new(1, 0, 0, 30),
+        Size = UDim2.new(1, 0, 0, 18),
         RichText = true,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = Window.Name,
@@ -2197,8 +2197,8 @@ Library.Window = function(Self, Params)
 
     local Content = New("Frame", {
         Parent = Main,
-        Position = UDim2.fromOffset(0, 30),
-        Size = UDim2.new(1, 0, 1, -30),
+        Position = UDim2.fromOffset(0, 18),
+        Size = UDim2.new(1, 0, 1, -18),
         BackgroundTransparency = 0,
     })
     Themed(function() Content.BackgroundColor3 = Theme.Background end)
@@ -2216,7 +2216,7 @@ Library.Window = function(Self, Params)
     local TabBar = New("Frame", {
         Parent = Content,
         Position = UDim2.fromOffset(1, 1),
-        Size = UDim2.new(1, -2, 0, 24),
+        Size = UDim2.new(1, -2, 0, 14),
         BackgroundTransparency = 0,
         ZIndex = 2,
     })
@@ -2241,8 +2241,8 @@ Library.Window = function(Self, Params)
     local PagesHolder = New("Frame", {
         Parent = Content,
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(10, 35),
-        Size = UDim2.new(1, -20, 1, -77),
+        Position = UDim2.fromOffset(6, 18),
+        Size = UDim2.new(1, -12, 1, -36),
     })
 
     local Bottom = New("Frame", {
@@ -2366,7 +2366,7 @@ Library.Page = function(Self, Params)
         Text = Page.Name,
         LayoutOrder = #Window.Pages + 1,
     })
-    New("UIPadding", { Parent = Tab, PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+    New("UIPadding", { Parent = Tab, PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5) })
     New("UIStroke", {
         Parent = Tab,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -2543,13 +2543,13 @@ Library.Section = function(Self, Params)
     local Handle = New("Frame", {
         Parent = Frame,
         BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 0, 28),
+        Size = UDim2.new(1, 0, 0, 18),
     })
 
     local Title = New("TextLabel", {
         Parent = Handle,
-        Position = UDim2.fromOffset(12, 10),
-        Size = UDim2.new(1, -24, 0, 12),
+        Position = UDim2.fromOffset(8, 5),
+        Size = UDim2.new(1, -16, 0, 9),
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = Section.Name,
     })
@@ -2558,8 +2558,8 @@ Library.Section = function(Self, Params)
     local Body = New("ScrollingFrame", {
         Parent = Frame,
         BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(10, 28),
-        Size = UDim2.new(1, -20, 1, -38),
+        Position = UDim2.fromOffset(6, 18),
+        Size = UDim2.new(1, -12, 1, -22),
         CanvasSize = UDim2.new(0, 0, 0, 0),
         ScrollingDirection = Enum.ScrollingDirection.Y,
         ScrollingEnabled = false,
@@ -2568,12 +2568,12 @@ Library.Section = function(Self, Params)
     Themed(function() Body.ScrollBarImageColor3 = Theme["Element Accent"] end)
     New("UIPadding", {
         Parent = Body,
-        PaddingTop = UDim.new(0, 2),
-        PaddingBottom = UDim.new(0, 2),
-        PaddingLeft = UDim.new(0, 2),
-        PaddingRight = UDim.new(0, 2),
+        PaddingTop = UDim.new(0, 1),
+        PaddingBottom = UDim.new(0, 1),
+        PaddingLeft = UDim.new(0, 1),
+        PaddingRight = UDim.new(0, 1),
     })
-    local List = New("UIListLayout", { Parent = Body, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder })
+    local List = New("UIListLayout", { Parent = Body, Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder })
 
     local Grip = New("TextButton", {
         Parent = Frame,
@@ -2631,7 +2631,7 @@ Library.Section = function(Self, Params)
     local function Measure()
         local Content = List.AbsoluteContentSize.Y
 
-        Section.Height = Content + 42
+        Section.Height = Content + 22
         Body.CanvasSize = UDim2.fromOffset(0, Content + 4)
 
         if Section.State ~= "Docked" then
@@ -2835,7 +2835,7 @@ Library.Toggle = function(Self, Params)
 
     local Row = New("TextButton", {
         Parent = Root,
-        Size = UDim2.new(1, 0, 0, 16),
+        Size = UDim2.new(1, 0, 0, 12),
         LayoutOrder = 1,
     })
 
@@ -2843,7 +2843,7 @@ Library.Toggle = function(Self, Params)
         Parent = Row,
         AnchorPoint = Vector2.new(0, 0.5),
         Position = UDim2.new(0, 0, 0.5, 0),
-        Size = UDim2.fromOffset(10, 10),
+        Size = UDim2.fromOffset(7, 7),
         BackgroundTransparency = 0,
     })
     Outline(Box)
@@ -3019,7 +3019,7 @@ Library.Button = function(Self, Params)
 
     local Frame = New("TextButton", {
         Parent = Self.Container,
-        Size = UDim2.new(1, 0, 0, 20),
+        Size = UDim2.new(1, 0, 0, 14),
         BackgroundTransparency = 1,
         Text = Button.Name,
         LayoutOrder = NextOrder(),
@@ -3096,7 +3096,7 @@ Library.Slider = function(Self, Params)
 
     local Title = New("TextLabel", {
         Parent = Root,
-        Size = UDim2.new(1, 0, 0, 12),
+        Size = UDim2.new(1, 0, 0, 9),
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Top,
         Text = Slider.Name,
@@ -3105,7 +3105,7 @@ Library.Slider = function(Self, Params)
 
     local Bar = New("TextButton", {
         Parent = Root,
-        Size = UDim2.new(1, 0, 0, 13),
+        Size = UDim2.new(1, 0, 0, 8),
         BackgroundTransparency = 1,
         LayoutOrder = 2,
     })
@@ -3234,7 +3234,7 @@ Library.Dropdown = function(Self, Params)
 
     local Title = New("TextLabel", {
         Parent = Root,
-        Size = UDim2.new(1, 0, 0, 12),
+        Size = UDim2.new(1, 0, 0, 9),
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = Dropdown.Name,
         LayoutOrder = 1,
@@ -3242,7 +3242,7 @@ Library.Dropdown = function(Self, Params)
 
     local Box = New("TextButton", {
         Parent = Root,
-        Size = UDim2.new(1, 0, 0, 16),
+        Size = UDim2.new(1, 0, 0, 12),
         BackgroundTransparency = 1,
         LayoutOrder = 2,
     })
@@ -3654,7 +3654,7 @@ Library.Textbox = function(Self, Params)
     if Textbox.Name then
         Title = New("TextLabel", {
             Parent = Root,
-            Size = UDim2.new(1, 0, 0, 12),
+            Size = UDim2.new(1, 0, 0, 9),
             TextXAlignment = Enum.TextXAlignment.Left,
             Text = Textbox.Name,
             LayoutOrder = 1,
@@ -3663,7 +3663,7 @@ Library.Textbox = function(Self, Params)
 
     local Frame = New("Frame", {
         Parent = Root,
-        Size = UDim2.new(1, 0, 0, 18),
+        Size = UDim2.new(1, 0, 0, 12),
         BackgroundTransparency = 1,
         LayoutOrder = 2,
     })
